@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>화학변화 연습 - 산화환원 & 중화반응</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f1a;
+      --surface: #141828;
+      --surface2: #1c2238;
+      --border: #2a3356;
+      --accent-red: #ff4d6d;
+      --accent-blue: #4d94ff;
+      --accent-green: #4dffb4;
+      --accent-yellow: #ffd84d;
+      --text: #e8eaf6;
+      --text-dim: #8892b0;
+      --oxid: #ff6b6b;
+      --redu: #4dabf7;
+      --neutral: #69db7c;
+      --metal: #ffd84d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 60px;
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(77,148,255,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(255,77,109,0.08) 0%, transparent 50%);
+    }
+    header {
+      width: 100%; max-width: 740px;
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 1.55em; font-weight: 900; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-red));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 5px;
+    }
+    header p { font-size: 0.82em; color: var(--text-dim); }
+
+    #status-bar {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 0.82em; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .badge .val { font-family: 'JetBrains Mono', monospace; color: var(--accent-yellow); }
+
+    #type-tabs {
+      display: flex; gap: 0; margin-bottom: 16px;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      width: 100%; max-width: 740px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 6px; border: none;
+      background: var(--surface); color: var(--text-dim);
+      font-family: 'Noto Sans KR', sans-serif; font-size: 0.78em; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; line-height: 1.3;
+    }
+    .tab-btn.active { background: var(--accent-blue); color: #fff; }
+    .tab-btn:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+    #main-card {
+      width: 100%; max-width: 740px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; margin-bottom: 14px;
+    }
+
+    .type-label {
+      display: inline-block; font-size: 0.7em; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .label-redox   { background: rgba(255,107,107,0.15); color: var(--oxid);    border: 1px solid rgba(255,107,107,0.3); }
+    .label-metal   { background: rgba(255,216,77,0.15);  color: var(--metal);   border: 1px solid rgba(255,216,77,0.3); }
+    .label-neutral { background: rgba(105,219,124,0.15); color: var(--neutral); border: 1px solid rgba(105,219,124,0.3); }
+
+    .prob-text {
+      font-size: 0.97em; font-weight: 600; line-height: 1.75;
+      margin-bottom: 16px; color: var(--text);
+    }
+
+    .vis-box {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .eq-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.02em; text-align: center;
+      padding: 8px 0; color: var(--text); letter-spacing: 0.3px;
+    }
+
+    .qty-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.84em; margin-top: 10px;
+    }
+    .qty-table th {
+      background: rgba(255,255,255,0.04);
+      padding: 7px 10px; color: var(--text-dim);
+      font-size: 0.8em; font-weight: 700; letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border); text-align: center;
+    }
+    .qty-table td {
+      padding: 7px 10px; text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 1px solid rgba(42,51,86,0.5);
+    }
+    .qty-table tr:last-child td { border-bottom: none; font-weight: 700; }
+    .qty-table .row-label { color: var(--text-dim); font-family: 'Noto Sans KR', sans-serif; font-size: 0.85em; }
+
+    /* 비커 */
+    .beaker-row {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 18px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .beaker-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .beaker-label-top { font-size: 0.75em; font-weight: 700; color: var(--text-dim); }
+    .beaker {
+      width: 76px; height: 86px;
+      border: 2px solid var(--border); border-top: none;
+      border-radius: 0 0 12px 12px;
+      position: relative; overflow: hidden; background: var(--surface);
+    }
+    .beaker-liquid {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      border-radius: 0 0 10px 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .beaker-text {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72em; font-weight: 700;
+      color: rgba(255,255,255,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+      padding: 0 4px; text-align: center;
+    }
+
+    /* 금속 반응성 비커 */
+    .metal-cups-row {
+      display: flex; gap: 24px; justify-content: center;
+      flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px;
+    }
+    .metal-cup-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .sol-cup {
+      width: 96px; height: 96px;
+      border: 2px solid var(--border); border-top: none;
+      border-radius: 0 0 14px 14px;
+      position: relative; background: var(--surface);
+    }
+    .sol-liquid {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 72%;
+      border-radius: 0 0 12px 12px;
+    }
+    .metal-strip {
+      position: absolute;
+      bottom: 72%; left: 50%; transform: translateX(-50%);
+      width: 16px;
+      border-radius: 3px 3px 0 0;
+      display: flex; align-items: flex-start; justify-content: center;
+      font-size: 0.62em; font-weight: 800; color: rgba(0,0,0,0.65);
+      padding-top: 2px;
+    }
+    .deposit-bar {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 20px;
+      border-radius: 2px 2px 0 0;
+      display: flex; align-items: flex-start; justify-content: center;
+      font-size: 0.6em; font-weight: 800; color: rgba(0,0,0,0.65);
+      padding-top: 2px;
+    }
+    .cup-sublabel { font-size: 0.71em; color: var(--text-dim); text-align: center; line-height: 1.5; }
+
+    /* 입력 폼 */
+    .input-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; margin-top: 9px;
+      transition: border-color 0.2s;
+    }
+    .input-row:focus-within { border-color: var(--accent-blue); }
+    .input-row label { flex: 1; font-size: 0.88em; font-weight: 600; color: var(--text-dim); }
+    .input-row label span { color: var(--text); }
+    .inp {
+      padding: 7px 10px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 7px;
+      color: var(--text); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92em; outline: none; transition: border-color 0.2s;
+      text-align: center;
+    }
+    .inp:focus { border-color: var(--accent-blue); }
+    .inp-num  { width: 110px; }
+    .inp-sel  { width: 130px; background: var(--bg); cursor: pointer; }
+    .inp-sel option { background: var(--bg); }
+    .inp-text { width: 160px; text-align: left; font-family: 'Noto Sans KR', sans-serif; }
+
+    #btn-row { display: flex; gap: 9px; margin-top: 18px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 110px; padding: 11px 16px; border: none;
+      border-radius: 10px; font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.88em; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary   { background: var(--accent-blue); color: #fff; }
+    .btn-primary:hover { background: #6aaaff; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-share     { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+    .btn-share:hover { color: var(--accent-yellow); border-color: var(--accent-yellow); }
+
+    #message {
+      margin-top: 14px; padding: 13px 16px;
+      border-radius: 10px; font-size: 0.92em; font-weight: 600; display: none;
+    }
+    #message.correct { background: rgba(77,255,180,0.1); border: 1px solid rgba(77,255,180,0.3); color: var(--accent-green); display: block; }
+    #message.wrong   { background: rgba(255,77,109,0.1);  border: 1px solid rgba(255,77,109,0.3);  color: var(--accent-red);   display: block; }
+    .answer-reveal {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px; margin-top: 9px;
+      font-size: 0.86em; color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace; line-height: 1.9;
+    }
+
+    #levelup-banner {
+      display: none; position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--surface2); border: 2px solid var(--accent-yellow);
+      border-radius: 16px; padding: 26px 38px; text-align: center;
+      z-index: 999; box-shadow: 0 0 60px rgba(255,216,77,0.2);
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: translate(-50%,-50%) scale(0.8); opacity: 0; }
+      to   { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+    }
+    #levelup-banner h2 { color: var(--accent-yellow); font-size: 1.4em; margin-bottom: 7px; }
+    #levelup-banner p  { color: var(--text-dim); font-size: 0.88em; }
+
+    #victory-screen { display: none; text-align: center; padding: 36px 20px; }
+    #victory-screen h2 {
+      font-size: 2.3em; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-yellow), var(--accent-red), var(--accent-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px; animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
+    #victory-screen p { color: var(--text-dim); font-size: 0.95em; }
+
+    #credit { position: fixed; bottom: 12px; right: 14px; font-size: 0.78em; color: var(--text-dim); opacity: 0.65; }
+    .ox-up   { color: var(--oxid); }
+    .ox-down { color: var(--redu); }
+    .ox-same { color: var(--text-dim); }
+
+    @media (max-width: 480px) {
+      #main-card { padding: 16px; }
+      .eq-line { font-size: 0.88em; }
+      .sol-cup { width: 78px; height: 78px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚗️ 화학변화 연습</h1>
+  <p>산화환원 · 금속 반응성 양적관계 · 중화반응 · 고등학교 화학1</p>
+</header>
+
+<div id="status-bar">
+  <div class="badge">레벨 <span class="val" id="level-val">1</span></div>
+  <div class="badge">점수 <span class="val" id="score-val">0</span></div>
+  <div class="badge">유형 <span class="val" id="type-val">-</span></div>
+</div>
+
+<div id="type-tabs">
+  <button class="tab-btn active" id="tab-redox"   onclick="switchMode('redox')">산화환원</button>
+  <button class="tab-btn"        id="tab-metal"   onclick="switchMode('metal')">금속 반응성</button>
+  <button class="tab-btn"        id="tab-neutral" onclick="switchMode('neutral')">중화반응</button>
+  <button class="tab-btn"        id="tab-mixed"   onclick="switchMode('mixed')">혼합 출제</button>
+</div>
+
+<div id="main-card">
+  <div id="sec-redox"   style="display:none"></div>
+  <div id="sec-metal"   style="display:none"></div>
+  <div id="sec-neutral" style="display:none"></div>
+
+  <div id="btn-row">
+    <button class="btn btn-primary"   onclick="checkAnswer()">정답 확인</button>
+    <button class="btn btn-secondary" onclick="nextProblem()">다음 문제</button>
+    <button class="btn btn-share"     onclick="shareScore()">기록 공유</button>
+  </div>
+  <div id="message"></div>
+
+  <div id="victory-screen">
+    <h2>🏆 VICTORY!</h2>
+    <p>모든 레벨 완료!<br>최종 점수: <strong id="final-score" style="color:var(--accent-yellow);font-family:'JetBrains Mono',monospace;"></strong></p>
+  </div>
+</div>
+
+<div id="levelup-banner">
+  <h2>🎉 레벨 업!</h2>
+  <p id="levelup-text"></p>
+</div>
+<div id="credit">조준현T</div>
+
+<script>
+/* ============================================================
+   전역 상태
+============================================================ */
+let score = 0, level = 1, prevLevel = 1;
+let mode = 'redox', currentType = 'redox';
+let currentProblem = {};
+let problemChecked = false;
+
+/* ============================================================
+   탭 전환
+============================================================ */
+function switchMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + m).classList.add('active');
+  problemChecked = false;
+  clearMessage();
+  spawnProblem();
+}
+
+function spawnProblem() {
+  const TYPES = ['redox', 'metal', 'neutral'];
+  currentType = mode === 'mixed' ? TYPES[Math.floor(Math.random() * TYPES.length)] : mode;
+  const labels = { redox:'산화환원', metal:'금속 반응성', neutral:'중화반응' };
+  document.getElementById('type-val').textContent = labels[currentType];
+  ['redox','metal','neutral'].forEach(t =>
+    document.getElementById('sec-'+t).style.display = (t === currentType) ? 'block' : 'none'
+  );
+  if (currentType === 'redox')        generateRedox();
+  else if (currentType === 'metal')   generateMetal();
+  else                                generateNeutral();
+}
+
+/* ============================================================
+   ① 산화환원 반응
+============================================================ */
+const REDOX_DB = {
+  1: [
+    { eq:'Mg + O₂ → MgO',                 els:['Mg','O'],    lo:[0,0],  ro:[2,-2], ox:'Mg',       re:'O',      oxz:'O₂',    rez:'Mg' },
+    { eq:'Zn + CuSO₄ → ZnSO₄ + Cu',       els:['Zn','Cu'],   lo:[0,2],  ro:[2,0],  ox:'Zn',       re:'Cu',     oxz:'CuSO₄', rez:'Zn' },
+    { eq:'2H₂ + O₂ → 2H₂O',               els:['H','O'],     lo:[0,0],  ro:[1,-2], ox:'H',        re:'O',      oxz:'O₂',    rez:'H₂' },
+    { eq:'2Na + Cl₂ → 2NaCl',              els:['Na','Cl'],   lo:[0,0],  ro:[1,-1], ox:'Na',       re:'Cl',     oxz:'Cl₂',   rez:'Na' },
+    { eq:'Fe + CuSO₄ → FeSO₄ + Cu',        els:['Fe','Cu'],   lo:[0,2],  ro:[2,0],  ox:'Fe',       re:'Cu',     oxz:'CuSO₄', rez:'Fe' },
+  ],
+  2: [
+    { eq:'Zn + 2HCl → ZnCl₂ + H₂',        els:['Zn','H'],    lo:[0,1],  ro:[2,0],  ox:'Zn',       re:'H',      oxz:'HCl',   rez:'Zn' },
+    { eq:'Cu + 2H₂SO₄(진) → CuSO₄ + SO₂ + 2H₂O', els:['Cu','S'], lo:[0,6], ro:[2,4], ox:'Cu', re:'S', oxz:'H₂SO₄', rez:'Cu' },
+    { eq:'MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O', els:['Mn','Cl'], lo:[4,-1], ro:[2,0], ox:'Cl', re:'Mn', oxz:'MnO₂', rez:'HCl' },
+    { eq:'2Fe³⁺ + Cu → 2Fe²⁺ + Cu²⁺',     els:['Fe','Cu'],   lo:[3,0],  ro:[2,2],  ox:'Cu',       re:'Fe',     oxz:'Fe³⁺',  rez:'Cu' },
+    { eq:'2KI + Cl₂ → 2KCl + I₂',         els:['I','Cl'],    lo:[-1,0], ro:[0,-1], ox:'I',        re:'Cl',     oxz:'Cl₂',   rez:'KI' },
+  ],
+  3: [
+    { eq:'Fe₂O₃ + 3CO → 2Fe + 3CO₂',      els:['Fe','C'],    lo:[3,2],  ro:[0,4],  ox:'C',        re:'Fe',     oxz:'Fe₂O₃', rez:'CO' },
+    { eq:'3Cu + 8HNO₃(묽) → 3Cu(NO₃)₂ + 2NO + 4H₂O', els:['Cu','N'], lo:[0,5], ro:[2,2], ox:'Cu', re:'N', oxz:'HNO₃', rez:'Cu' },
+    { eq:'2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → 2MnSO₄ + 5O₂ + K₂SO₄ + 8H₂O',
+      els:['Mn','O(H₂O₂)'], lo:[7,-1], ro:[2,0], ox:'O(H₂O₂)', re:'Mn', oxz:'KMnO₄', rez:'H₂O₂',
+      note:'KMnO₄의 Mn: +7→+2 / H₂O₂의 O: -1→0' },
+    { eq:'Cr₂O₇²⁻ + 6Fe²⁺ + 14H⁺ → 2Cr³⁺ + 6Fe³⁺ + 7H₂O',
+      els:['Cr','Fe'], lo:[6,2], ro:[3,3], ox:'Fe', re:'Cr', oxz:'Cr₂O₇²⁻', rez:'Fe²⁺' },
+    { eq:'2MnO₄⁻ + 5C₂O₄²⁻ + 16H⁺ → 2Mn²⁺ + 10CO₂ + 8H₂O',
+      els:['Mn','C'], lo:[7,3], ro:[2,4], ox:'C', re:'Mn', oxz:'MnO₄⁻', rez:'C₂O₄²⁻' },
+  ]
+};
+
+function generateRedox() {
+  const pool = REDOX_DB[level] || REDOX_DB[3];
+  const rxn = pool[Math.floor(Math.random() * pool.length)];
+  const allQ = ['산화되는 원소','환원되는 원소','산화제','환원제'];
+  if (level >= 2) allQ.push('산화수 변화량(산화)','산화수 변화량(환원)');
+  const numQ = level === 1 ? 2 : level === 2 ? 3 : 4;
+  const qs = shuffle([...allQ]).slice(0, numQ);
+  currentProblem = { type:'redox', rxn, qs };
+  renderRedox(rxn, qs);
+  problemChecked = false; clearMessage();
+}
+
+function renderRedox(rxn, qs) {
+  document.getElementById('sec-redox').innerHTML = `
+    <span class="type-label label-redox">산화환원 반응</span>
+    <p class="prob-text">다음 반응에서 각 물음에 답하시오.</p>
+    <div class="vis-box">
+      <div class="eq-line">${esc(rxn.eq)}</div>
+      ${rxn.note ? `<div style="text-align:center;font-size:0.78em;color:var(--text-dim);margin-top:4px">${esc(rxn.note)}</div>` : ''}
+      <table class="qty-table" style="margin-top:14px">
+        <thead><tr><th>원소</th><th>반응 전 산화수</th><th>반응 후 산화수</th><th>변화</th></tr></thead>
+        <tbody>${rxn.els.map((el,i)=>{
+          const d = rxn.ro[i]-rxn.lo[i];
+          const cls = d>0?'ox-up':d<0?'ox-down':'ox-same';
+          const txt = d>0?`↑ +${d} (산화)`:d<0?`↓ ${d} (환원)`:'변화 없음';
+          return `<tr><td>${esc(el)}</td><td>${rxn.lo[i]}</td><td>${rxn.ro[i]}</td><td class="${cls}">${txt}</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+    <div>${qs.map((q,i)=>{
+      let inp = '';
+      if (q==='산화되는 원소'||q==='환원되는 원소') {
+        inp = `<select class="inp inp-sel" id="ri-${i}"><option value="">선택</option>${rxn.els.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('')}</select>`;
+      } else if (q==='산화제'||q==='환원제') {
+        inp = `<input class="inp inp-text" type="text" id="ri-${i}" placeholder="물질명">`;
+      } else {
+        inp = `<input class="inp inp-num" type="number" id="ri-${i}" step="0.5" placeholder="숫자">`;
+      }
+      return `<div class="input-row"><label>${i+1}. <span>${esc(q)}</span></label>${inp}</div>`;
+    }).join('')}</div>`;
+}
+
+function checkRedox() {
+  const { rxn, qs } = currentProblem;
+  return qs.flatMap((q,i) => {
+    const val = (document.getElementById(`ri-${i}`)?.value||'').trim();
+    let ans='', ok=false;
+    if (q==='산화되는 원소')         { ans=rxn.ox||'-';  ok=val===rxn.ox; }
+    else if (q==='환원되는 원소')    { ans=rxn.re||'-';  ok=val===rxn.re; }
+    else if (q==='산화제')           { ans=rxn.oxz; ok=norm(val)===norm(rxn.oxz); }
+    else if (q==='환원제')           { ans=rxn.rez; ok=norm(val)===norm(rxn.rez); }
+    else if (q==='산화수 변화량(산화)') {
+      const d = rxn.els.map((_,j)=>rxn.ro[j]-rxn.lo[j]).filter(x=>x>0);
+      ans = d.length ? String(Math.max(...d)) : '0';
+      ok = parseFloat(val) === parseFloat(ans);
+    } else if (q==='산화수 변화량(환원)') {
+      const d = rxn.els.map((_,j)=>rxn.ro[j]-rxn.lo[j]).filter(x=>x<0).map(x=>Math.abs(x));
+      ans = d.length ? String(Math.max(...d)) : '0';
+      ok = parseFloat(val) === parseFloat(ans);
+    }
+    return ok ? [] : [`Q${i+1} [${q}]: 정답 = <strong>${esc(ans)}</strong>`];
+  });
+}
+
+/* ============================================================
+   ② 금속 반응성 양적관계
+   반응: donor 금속 + acceptor 금속이온 수용액
+   반응성 순서: Zn > Fe > Cu > Ag
+   Zn + Cu²⁺ → Zn²⁺ + Cu         (1:1)
+   Zn + 2Ag⁺ → Zn²⁺ + 2Ag        (1:2)
+   Fe + Cu²⁺ → Fe²⁺ + Cu          (1:1)
+   Fe + 2Ag⁺ → Fe²⁺ + 2Ag         (1:2)
+   Cu + 2Ag⁺ → Cu²⁺ + 2Ag         (1:2)
+============================================================ */
+const METALS = {
+  Zn: { sym:'Zn', name:'아연', color:'#b4bcc4', mm:65  },
+  Fe: { sym:'Fe', name:'철',   color:'#aa8866', mm:56  },
+  Cu: { sym:'Cu', name:'구리', color:'#e8956d', mm:64  },
+  Ag: { sym:'Ag', name:'은',   color:'#d4dce4', mm:108 },
+};
+
+// dR: donor 1mol당 소비되는 acceptorIon mol
+const METAL_RXN = [
+  { donor:'Zn', acc:'Cu', accIon:'Cu²⁺', sol:'CuSO₄ 수용액',  dR:1, eq:'Zn + Cu²⁺ → Zn²⁺ + Cu' },
+  { donor:'Zn', acc:'Ag', accIon:'Ag⁺',  sol:'AgNO₃ 수용액',  dR:2, eq:'Zn + 2Ag⁺ → Zn²⁺ + 2Ag' },
+  { donor:'Fe', acc:'Cu', accIon:'Cu²⁺', sol:'CuSO₄ 수용액',  dR:1, eq:'Fe + Cu²⁺ → Fe²⁺ + Cu' },
+  { donor:'Fe', acc:'Ag', accIon:'Ag⁺',  sol:'AgNO₃ 수용액',  dR:2, eq:'Fe + 2Ag⁺ → Fe²⁺ + 2Ag' },
+  { donor:'Cu', acc:'Ag', accIon:'Ag⁺',  sol:'AgNO₃ 수용액',  dR:2, eq:'Cu + 2Ag⁺ → Cu²⁺ + 2Ag' },
+];
+
+function generateMetal() {
+  // 재시도 루프 (정수 답 보장)
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const rxn = METAL_RXN[Math.floor(Math.random() * METAL_RXN.length)];
+    const dM  = METALS[rxn.donor];
+    const aM  = METALS[rxn.acc];
+
+    // donor mol: 1~5 정수
+    const donorMol = Math.floor(Math.random() * 5) + 1;
+
+    // accIon mol: 과잉·부족·완전 3가지 경우
+    // 완전 반응이면 donorMol * dR mol 필요
+    const needed = donorMol * rxn.dR;
+    let ionMol;
+    const r = Math.random();
+    if (r < 0.38) {
+      // 금속 과잉 (이온 부족) — ionMol < needed
+      ionMol = Math.floor(needed * (0.3 + Math.random() * 0.5));
+      if (ionMol < 1) ionMol = 1;
+    } else if (r < 0.76) {
+      // 이온 과잉 (금속 부족)
+      ionMol = Math.ceil(needed * (1.2 + Math.random() * 0.8));
+    } else {
+      // 완전 반응
+      ionMol = needed;
+    }
+
+    // 정수 체크
+    if (!Number.isInteger(ionMol) || ionMol < 1) continue;
+
+    // 실제 반응량
+    // donor 기준 최대: donorMol
+    // ion  기준 최대: ionMol / dR  (dR mol 소비당 donor 1mol)
+    const maxByIon   = ionMol / rxn.dR;   // donor mol 한계
+    const reacted    = Math.min(donorMol, maxByIon);
+    const reactedIon = reacted * rxn.dR;  // 소비된 ion mol
+    const deposited  = reactedIon;         // 석출된 acc metal mol (acc:ion = 1:dR → acc = reactedIon/dR × ... )
+    // 석출 mol = reacted * dR / dR = reacted  (Zn+Cu²⁺: 1:1), (Zn+2Ag⁺: 1→2Ag 석출)
+    // 실제로 acc 석출 mol = reacted * dR (Ag: 1mol Zn → 2mol Ag)
+    const depositedMol = reacted * rxn.dR; // acc 석출 mol
+
+    // 정수 체크
+    if (!Number.isInteger(reacted) || !Number.isInteger(reactedIon) || !Number.isInteger(depositedMol)) continue;
+
+    const remainDonor = donorMol - reacted;
+    const remainIon   = ionMol   - reactedIon;
+    const donorIonMol = reacted;              // 생성된 donor 이온 mol (donor→donor²⁺: 1:1)
+
+    // 질량 변화: (석출된 acc 질량) - (녹은 donor 질량)
+    const massIn  = depositedMol * aM.mm;
+    const massOut = reacted * dM.mm;
+    const massDelta = massIn - massOut; // + 증가, - 감소
+
+    if (!Number.isInteger(massDelta)) continue;
+
+    const situation = remainDonor > 0 ? `${dM.sym} 과잉 (이온 부족)` :
+                      remainIon   > 0 ? `이온 과잉 (${dM.sym} 부족)` : '완전 반응';
+
+    // 레벨별 질문
+    let qs = [];
+    if (level === 1) {
+      qs = [
+        { q:`반응 후 남은 ${dM.sym} 금속의 mol 수`,    ans: remainDonor,  unit:'mol' },
+        { q:`석출된 ${aM.sym} 금속의 mol 수`,           ans: depositedMol, unit:'mol' },
+      ];
+    } else if (level === 2) {
+      qs = [
+        { q:`반응 후 남은 ${dM.sym} 금속의 mol 수`,    ans: remainDonor,  unit:'mol' },
+        { q:`반응 후 생성된 ${dM.sym}이온의 mol 수`,   ans: donorIonMol,  unit:'mol' },
+        { q:`금속판의 질량 변화 (g, 증가:양수/감소:음수)`, ans: massDelta, unit:'g' },
+      ];
+    } else {
+      const totalIonAfter = donorIonMol + remainIon;
+      qs = [
+        { q:`반응 후 남은 ${dM.sym} 금속의 mol 수`,    ans: remainDonor,    unit:'mol' },
+        { q:`반응 후 생성된 ${dM.sym}이온의 mol 수`,   ans: donorIonMol,    unit:'mol' },
+        { q:`금속판의 질량 변화 (g, 증가:양수/감소:음수)`, ans: massDelta,   unit:'g' },
+        { q:`반응 후 용액 속 전체 금속 이온 mol 수 (${dM.sym}이온 + 남은 ${rxn.accIon})`,
+           ans: totalIonAfter, unit:'mol' },
+      ];
+    }
+
+    currentProblem = { type:'metal', rxn, dM, aM,
+      donorMol, ionMol, reacted, reactedIon, depositedMol,
+      remainDonor, remainIon, donorIonMol, massDelta, situation, qs };
+    renderMetal();
+    problemChecked = false; clearMessage();
+    return;
+  }
+  // 만약 50회 안에 안 되면 재귀
+  generateMetal();
+}
+
+function renderMetal() {
+  const p = currentProblem;
+  const { rxn, dM, aM, donorMol, ionMol, reacted, reactedIon, depositedMol,
+          remainDonor, remainIon, donorIonMol, massDelta, situation } = p;
+
+  const solColor = aM.color + '44';
+  const stripH   = Math.min(54, donorMol * 11);
+  const remH     = Math.min(44, remainDonor * 9);
+  const depH     = Math.min(40, depositedMol * 6);
+
+  document.getElementById('sec-metal').innerHTML = `
+    <span class="type-label label-metal">금속 반응성 · 양적관계</span>
+    <p class="prob-text">
+      <strong style="color:var(--metal)">${dM.sym}(${dM.name})</strong>
+      <strong style="color:var(--accent-yellow)"> ${donorMol} mol</strong>을
+      <strong style="color:var(--accent-blue)">${rxn.sol}</strong>
+      (${rxn.accIon} <strong style="color:var(--accent-blue)">${ionMol} mol</strong>)에 넣었다.<br>
+      <span style="font-size:0.83em;color:var(--text-dim)">반응식: ${esc(rxn.eq)}</span>
+    </p>
+
+    <div class="vis-box">
+      <!-- 비커 비교 -->
+      <div class="metal-cups-row">
+        <!-- 반응 전 -->
+        <div class="metal-cup-wrap">
+          <div style="font-size:0.75em;font-weight:700;color:var(--text-dim);margin-bottom:4px">반응 전</div>
+          <div class="sol-cup">
+            <div class="sol-liquid" style="background:${solColor};border-top:2px solid ${aM.color}55"></div>
+            <div class="metal-strip" style="background:${dM.color};height:${stripH}px">${dM.sym}</div>
+          </div>
+          <div class="cup-sublabel" style="margin-top:5px">
+            <span style="color:var(--metal)">${dM.sym} ${donorMol} mol</span><br>
+            <span style="color:${aM.color}">${rxn.accIon} ${ionMol} mol</span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;padding-bottom:36px;font-size:2em;color:var(--text-dim)">→</div>
+
+        <!-- 반응 후 -->
+        <div class="metal-cup-wrap">
+          <div style="font-size:0.75em;font-weight:700;color:var(--text-dim);margin-bottom:4px">반응 후</div>
+          <div class="sol-cup">
+            <div class="sol-liquid" style="background:${donorIonMol>0?dM.color+'25':solColor};border-top:2px solid ${dM.color}33"></div>
+            ${remainDonor > 0 ? `<div class="metal-strip" style="background:${dM.color};height:${remH}px">${dM.sym}</div>` : ''}
+            ${depositedMol > 0 ? `<div class="deposit-bar" style="background:${aM.color};height:${depH}px">${aM.sym}</div>` : ''}
+          </div>
+          <div class="cup-sublabel" style="margin-top:5px">
+            <span style="color:var(--metal)">${dM.sym} ${remainDonor} mol</span><br>
+            <span style="color:${aM.color}">${aM.sym} ${depositedMol} mol 석출</span><br>
+            <span style="color:var(--neutral)">${dM.sym}이온 ${donorIonMol} mol</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 양적관계 표 -->
+      <table class="qty-table">
+        <thead><tr>
+          <th>구분</th>
+          <th style="color:var(--metal)">${dM.sym} (mol)</th>
+          <th style="color:${aM.color}">${rxn.accIon} (mol)</th>
+          <th style="color:var(--neutral)">${dM.sym}이온 (mol)</th>
+          <th style="color:${aM.color}">${aM.sym} 석출 (mol)</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="row-label">초기</td>
+            <td>${donorMol}</td><td>${ionMol}</td><td>0</td><td>0</td>
+          </tr>
+          <tr>
+            <td class="row-label">반응</td>
+            <td class="ox-up">−${reacted}</td>
+            <td class="ox-up">−${reactedIon}</td>
+            <td class="ox-down">+${reacted}</td>
+            <td class="ox-down">+${depositedMol}</td>
+          </tr>
+          <tr>
+            <td class="row-label">최종</td>
+            <td style="color:${remainDonor>0?'var(--metal)':'var(--text-dim)'}">${remainDonor}</td>
+            <td style="color:${remainIon>0?aM.color:'var(--text-dim)'}">${remainIon}</td>
+            <td style="color:var(--neutral)">${donorIonMol}</td>
+            <td style="color:${aM.color}">${depositedMol}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:0.76em;color:var(--text-dim);text-align:right;margin-top:6px">
+        상황: ${situation} &nbsp;|&nbsp;
+        ${dM.sym} ${dM.mm}g/mol &nbsp; ${aM.sym} ${aM.mm}g/mol
+      </div>
+    </div>
+
+    <!-- 입력 폼 -->
+    <div>${p.qs.map((item,i)=>`
+      <div class="input-row">
+        <label>${i+1}. <span>${esc(item.q)}</span></label>
+        <input class="inp inp-num" type="number" id="mi-${i}" step="1" placeholder="${item.unit}">
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function checkMetal() {
+  return currentProblem.qs.flatMap((item, i) => {
+    const val = parseFloat(document.getElementById(`mi-${i}`)?.value ?? 'x');
+    return val === item.ans ? [] :
+      [`Q${i+1} [${item.q}]: 정답 = <strong>${item.ans} ${item.unit}</strong>`];
+  });
+}
+
+/* ============================================================
+   ③ 중화반응
+============================================================ */
+const ACIDS = [
+  { name:'HCl',   full:'염산(HCl)',    nH:1, color:'#ff7777' },
+  { name:'HNO₃',  full:'질산(HNO₃)',   nH:1, color:'#ff9955' },
+  { name:'H₂SO₄', full:'황산(H₂SO₄)',  nH:2, color:'#ffaa33' },
+];
+const BASES = [
+  { name:'NaOH',    full:'수산화나트륨(NaOH)',   nOH:1, color:'#5588ff' },
+  { name:'KOH',     full:'수산화칼륨(KOH)',      nOH:1, color:'#4466ee' },
+  { name:'Ca(OH)₂', full:'수산화칼슘(Ca(OH)₂)', nOH:2, color:'#7755cc' },
+];
+
+let curNeutral = null;
+
+function generateNeutral() {
+  const acid = ACIDS[Math.floor(Math.random() * ACIDS.length)];
+  const base = BASES[Math.floor(Math.random() * BASES.length)];
+  const nH = acid.nH, nOH = base.nOH;
+  // 정수 H+ / OH- 보장
+  const acidMol = (Math.floor(Math.random()*4)+1) * nOH;
+  const baseMol = (Math.floor(Math.random()*4)+1) * nH;
+  const Hmol  = acidMol * nH, OHmol = baseMol * nOH;
+  const neutralized = Math.min(Hmol, OHmol);
+  const excessH = Hmol - neutralized, excessOH = OHmol - neutralized;
+  const state = excessH > 0 ? '산성' : excessOH > 0 ? '염기성' : '중성';
+  // 구경꾼 이온: 산의 음이온 mol + 염기의 양이온 mol
+  const spectator = acidMol * nH + baseMol * nOH; // Cl⁻/NO₃⁻/SO₄²⁻ + Na⁺/K⁺/Ca²⁺
+
+  let qs;
+  if (level === 1) {
+    qs = [
+      { q:'반응 후 용액의 액성', type:'sel', ans:state },
+      { q:'생성된 H₂O의 mol 수', type:'num', ans:neutralized },
+    ];
+  } else if (level === 2) {
+    qs = [
+      { q:'반응 후 용액의 액성', type:'sel', ans:state },
+      { q:'생성된 H₂O의 mol 수', type:'num', ans:neutralized },
+      { q:'반응 후 남은 H⁺ 또는 OH⁻ 이온 mol 수', type:'num', ans:Math.max(excessH,excessOH) },
+    ];
+  } else {
+    qs = [
+      { q:'반응 후 용액의 액성', type:'sel', ans:state },
+      { q:'생성된 H₂O의 mol 수', type:'num', ans:neutralized },
+      { q:'반응 후 남은 H⁺ 또는 OH⁻ 이온 mol 수', type:'num', ans:Math.max(excessH,excessOH) },
+      { q:'반응 후 용액 속 구경꾼 이온의 총 mol 수', type:'num', ans:spectator },
+    ];
+  }
+
+  curNeutral = { acid, base, acidMol, baseMol, nH, nOH, Hmol, OHmol, neutralized, excessH, excessOH, state, qs };
+  currentProblem = { type:'neutral', data:curNeutral };
+  renderNeutral();
+  problemChecked = false; clearMessage();
+}
+
+function renderNeutral() {
+  const d = curNeutral;
+  const liqH = Math.min(87, 28 + d.acidMol * 7);
+  const liqB = Math.min(87, 28 + d.baseMol * 7);
+
+  document.getElementById('sec-neutral').innerHTML = `
+    <span class="type-label label-neutral">중화반응</span>
+    <p class="prob-text">
+      <strong style="color:#ff8866">${d.acid.full} ${d.acidMol} mol</strong>과
+      <strong style="color:#6699ff">${d.base.full} ${d.baseMol} mol</strong>을 혼합하였다.
+    </p>
+    <div class="vis-box">
+      <div class="beaker-row">
+        <div class="beaker-wrap">
+          <div class="beaker-label-top">산 (${d.acid.name})</div>
+          <div class="beaker" style="border-color:${d.acid.color}">
+            <div class="beaker-liquid" style="height:${liqH}%;background:${d.acid.color}30;border-top:2px solid ${d.acid.color}60">
+              <span class="beaker-text" style="color:${d.acid.color}">${d.Hmol}mol H⁺</span>
+            </div>
+          </div>
+          <div style="font-size:0.71em;color:var(--text-dim);margin-top:3px;text-align:center">
+            ${d.acidMol}mol × ${d.nH} = ${d.Hmol} mol H⁺
+          </div>
+        </div>
+        <div style="font-size:1.9em;color:var(--text-dim);margin-bottom:30px">+</div>
+        <div class="beaker-wrap">
+          <div class="beaker-label-top">염기 (${d.base.name})</div>
+          <div class="beaker" style="border-color:${d.base.color}">
+            <div class="beaker-liquid" style="height:${liqB}%;background:${d.base.color}30;border-top:2px solid ${d.base.color}60">
+              <span class="beaker-text" style="color:${d.base.color}">${d.OHmol}mol OH⁻</span>
+            </div>
+          </div>
+          <div style="font-size:0.71em;color:var(--text-dim);margin-top:3px;text-align:center">
+            ${d.baseMol}mol × ${d.nOH} = ${d.OHmol} mol OH⁻
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:1.4em;color:var(--text-dim);margin-bottom:10px">
+        ↓ &nbsp; H⁺ + OH⁻ → H₂O
+      </div>
+      <table class="qty-table">
+        <thead><tr>
+          <th>구분</th>
+          <th style="color:var(--oxid)">H⁺ (mol)</th>
+          <th style="color:var(--redu)">OH⁻ (mol)</th>
+          <th style="color:var(--neutral)">H₂O (mol)</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="row-label">초기</td><td>${d.Hmol}</td><td>${d.OHmol}</td><td>0</td></tr>
+          <tr><td class="row-label">반응</td>
+            <td class="ox-up">−${d.neutralized}</td>
+            <td class="ox-up">−${d.neutralized}</td>
+            <td class="ox-down">+${d.neutralized}</td>
+          </tr>
+          <tr><td class="row-label">최종</td>
+            <td style="color:${d.excessH>0?'var(--oxid)':'var(--text-dim)'}">${d.excessH}</td>
+            <td style="color:${d.excessOH>0?'var(--redu)':'var(--text-dim)'}">${d.excessOH}</td>
+            <td style="color:var(--neutral)">${d.neutralized}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div>${d.qs.map((item,i)=>{
+      const inp = item.type==='sel'
+        ? `<select class="inp inp-sel" id="ni-${i}"><option value="">선택</option><option>산성</option><option>중성</option><option>염기성</option></select>`
+        : `<input class="inp inp-num" type="number" id="ni-${i}" step="0.5" placeholder="mol">`;
+      return `<div class="input-row"><label>${i+1}. <span>${esc(item.q)}</span></label>${inp}</div>`;
+    }).join('')}</div>
+  `;
+}
+
+function checkNeutral() {
+  return curNeutral.qs.flatMap((item,i) => {
+    const el  = document.getElementById(`ni-${i}`);
+    const val = item.type==='sel' ? (el?.value||'') : parseFloat(el?.value??'x');
+    const ok  = item.type==='sel' ? val===item.ans : val===item.ans;
+    return ok ? [] : [`Q${i+1} [${item.q}]: 정답 = <strong>${item.ans}</strong>`];
+  });
+}
+
+/* ============================================================
+   정답 확인 통합
+============================================================ */
+function checkAnswer() {
+  if (problemChecked) return;
+  problemChecked = true;
+
+  let wrong = [];
+  if      (currentProblem.type === 'redox')  wrong = checkRedox();
+  else if (currentProblem.type === 'metal')  wrong = checkMetal();
+  else                                        wrong = checkNeutral();
+
+  const msg = document.getElementById('message');
+  if (wrong.length === 0) {
+    score += 2;
+    msg.className = 'correct';
+    msg.innerHTML = '✅ 정답입니다! <strong style="color:var(--accent-yellow)">+2점</strong>';
+  } else {
+    score = Math.max(0, score - 1);
+    msg.className = 'wrong';
+    msg.innerHTML = `❌ 오답입니다. <strong style="color:var(--accent-red)">-1점</strong>
+      <div class="answer-reveal">${wrong.map(w=>`<div>• ${w}</div>`).join('')}</div>`;
+  }
+  msg.style.display = 'block';
+  updateStatus();
+}
+
+/* ============================================================
+   다음 문제 / 상태 업데이트
+============================================================ */
+function nextProblem() {
+  if (!problemChecked) { alert('정답 확인을 먼저 해주세요.'); return; }
+  clearMessage();
+  spawnProblem();
+}
+
+function clearMessage() {
+  const m = document.getElementById('message');
+  m.style.display = 'none'; m.className = ''; m.innerHTML = '';
+}
+
+function updateStatus() {
+  const newLevel = Math.min(Math.floor(score / 10) + 1, 3);
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('level-val').textContent = newLevel;
+  if (newLevel > prevLevel) { showLevelUp(newLevel); prevLevel = newLevel; }
+  level = newLevel;
+  if (score >= 30) {
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('victory-screen').style.display = 'block';
+    ['sec-redox','sec-metal','sec-neutral'].forEach(id =>
+      document.getElementById(id).style.display = 'none');
+    document.getElementById('btn-row').style.display = 'none';
+  }
+}
+
+function showLevelUp(lv) {
+  const t = { 2:'레벨 2: 질량 변화와 이온 mol까지 도전!', 3:'레벨 3: 고난이도 종합 문제 시작!' };
+  document.getElementById('levelup-text').textContent = t[lv] || '';
+  const b = document.getElementById('levelup-banner');
+  b.style.display = 'block';
+  setTimeout(() => b.style.display = 'none', 2300);
+}
+
+/* ============================================================
+   유틸
+============================================================ */
+function esc(s)  { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function norm(s) {
+  return String(s||'').replace(/\s/g,'').toLowerCase()
+    .replace(/[₁₂₃₄]/g,c=>c.charCodeAt(0)-8320)
+    .replace(/⁺/g,'+').replace(/⁻/g,'-')
+    .replace(/²/g,'2').replace(/³/g,'3');
+}
+function shuffle(a) {
+  for (let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function shareScore() {
+  const txt = `화학변화 연습 점수: ${score}점, 레벨: ${level} (조준현T)`;
+  navigator.clipboard ? navigator.clipboard.writeText(txt).then(()=>alert('복사 완료!\n'+txt)) : alert(txt);
+}
+
+/* ============================================================
+   초기화
+============================================================ */
+window.onload = () => switchMode('redox');
+</script>
+</body>
+</html>
