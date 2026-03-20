@@ -289,8 +289,7 @@
 </div>
 
 <div id="type-tabs">
-  <button class="tab-btn active" id="tab-redox"   onclick="switchMode('redox')">산화환원</button>
-  <button class="tab-btn"        id="tab-metal"   onclick="switchMode('metal')">금속 반응성</button>
+  <button class="tab-btn active" id="tab-redox"   onclick="switchMode('redox')">산화환원 · 금속 반응성</button>
   <button class="tab-btn"        id="tab-neutral" onclick="switchMode('neutral')">중화반응</button>
   <button class="tab-btn"        id="tab-mixed"   onclick="switchMode('mixed')">혼합 출제</button>
 </div>
@@ -341,8 +340,16 @@ function switchMode(m) {
 }
 
 function spawnProblem() {
-  const TYPES = ['redox', 'metal', 'neutral'];
-  currentType = mode === 'mixed' ? TYPES[Math.floor(Math.random() * TYPES.length)] : mode;
+  // redox 탭 = 산화환원 + 금속 반응성 랜덤 혼합
+  // mixed 탭 = 전체 3유형 랜덤
+  if (mode === 'redox') {
+    currentType = Math.random() < 0.5 ? 'redox' : 'metal';
+  } else if (mode === 'mixed') {
+    const TYPES = ['redox', 'metal', 'neutral'];
+    currentType = TYPES[Math.floor(Math.random() * TYPES.length)];
+  } else {
+    currentType = mode; // neutral
+  }
   const labels = { redox:'산화환원', metal:'금속 반응성', neutral:'중화반응' };
   document.getElementById('type-val').textContent = labels[currentType];
   ['redox','metal','neutral'].forEach(t =>
